@@ -1,15 +1,8 @@
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
-import type { DailyLog, Employee } from "@/lib/types";
+import { useMemo, useState } from "react";
+import type { DailyLog, Employee, LogsResponse } from "@/lib/types";
 import { IconSparkles } from "./icons";
-
-interface LogsResponse {
-  startDate: string;
-  endDate: string;
-  employees: Employee[];
-  logs: DailyLog[];
-}
 
 function buildDateRange(startDate: string, endDate: string): string[] {
   const dates: string[] = [];
@@ -28,33 +21,25 @@ function initials(name: string) {
 }
 
 export default function AttendanceGrid({
+  data,
   onSelectEmployee,
 }: {
+  data: LogsResponse;
   onSelectEmployee: (employee: Employee) => void;
 }) {
-  const [data, setData] = useState<LogsResponse | null>(null);
-  const [loading, setLoading] = useState(true);
   const [selectedLog, setSelectedLog] = useState<DailyLog | null>(null);
 
-  useEffect(() => {
-    fetch("/api/logs?days=30")
-      .then((res) => res.json())
-      .then((d) => setData(d))
-      .finally(() => setLoading(false));
-  }, []);
-
-  const dates = useMemo(() => (data ? buildDateRange(data.startDate, data.endDate) : []), [data]);
+  const dates = useMemo(() => buildDateRange(data.startDate, data.endDate), [data]);
 
   const logMap = useMemo(() => {
     const map = new Map<string, DailyLog>();
-    data?.logs.forEach((log) => {
+    data.logs.forEach((log) => {
       map.set(`${log.employee_id}|${log.log_date}|${log.slot}`, log);
     });
     return map;
   }, [data]);
 
   const stats = useMemo(() => {
-    if (!data) return null;
     const activeCount = data.employees.filter((e) => e.status === "active").length;
     const total = data.logs.length;
     const replied = data.logs.filter((l) => l.replied).length;
@@ -64,29 +49,24 @@ export default function AttendanceGrid({
     return { activeCount, replyRate, missedToday };
   }, [data]);
 
-  if (loading) return <p className="muted">Loading...</p>;
-  if (!data) return <p className="muted">Failed to load data.</p>;
-
   return (
     <div>
-      {stats && (
-        <div className="stat-row">
-          <div className="stat-card">
-            <div className="stat-label">Active Employees</div>
-            <div className="stat-value">{stats.activeCount}</div>
-          </div>
-          <div className="stat-card">
-            <div className="stat-label">30-Day Reply Rate</div>
-            <div className={`stat-value ${stats.replyRate >= 80 ? "green" : stats.replyRate < 50 ? "red" : ""}`}>
-              {stats.replyRate}%
-            </div>
-          </div>
-          <div className="stat-card">
-            <div className="stat-label">Missed Today</div>
-            <div className={`stat-value ${stats.missedToday > 0 ? "red" : "green"}`}>{stats.missedToday}</div>
+      <div className="stat-row">
+        <div className="stat-card">
+          <div className="stat-label">Active Employees</div>
+          <div className="stat-value">{stats.activeCount}</div>
+        </div>
+        <div className="stat-card">
+          <div className="stat-label">30-Day Reply Rate</div>
+          <div className={`stat-value ${stats.replyRate >= 80 ? "green" : stats.replyRate < 50 ? "red" : ""}`}>
+            {stats.replyRate}%
           </div>
         </div>
-      )}
+        <div className="stat-card">
+          <div className="stat-label">Missed Today</div>
+          <div className={`stat-value ${stats.missedToday > 0 ? "red" : "green"}`}>{stats.missedToday}</div>
+        </div>
+      </div>
 
       <div className="grid-wrap">
         <table className="grid-table">
@@ -155,6 +135,7 @@ function Cell({ log, label, onClick }: { log?: DailyLog; label: string; onClick:
     return (
       <span className="cell-wrap">
         <span className="cell cell-empty" />
+        <span className="cell-tooltip">{label} — not sent</span>
       </span>
     );
   }

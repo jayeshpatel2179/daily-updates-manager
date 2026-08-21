@@ -25,3 +25,10 @@ export interface DailyLog {
   prompted_at: string;
   replied_at: string | null;
 }
+
+export interface LogsResponse {
+  startDate: string;
+  endDate: string;
+  employees: Employee[];
+  logs: DailyLog[];
+}
