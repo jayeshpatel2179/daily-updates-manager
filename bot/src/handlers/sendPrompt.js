@@ -1,0 +1,50 @@
+import { client } from "../discordClient.js";
+import { getActiveEmployees } from "../services/employeeService.js";
+import { createLog, getLogForSlot } from "../services/logService.js";
+import { todayISO, yesterdayISO } from "../utils/date.js";
+
+/**
+ * Builds the question text for a given employee + slot, referencing the
+ * previous slot's task where relevant:
+ *  - morning: looks at YESTERDAY's evening log.
+ *      - task_completed === false -> ask about that same task ("how's X going?")
+ *      - otherwise (completed / no evening log)          -> fresh "what are you working on today?"
+ *  - evening: looks at TODAY's morning log.
+ *      - has a task_summary -> ask how that specific task went
+ *      - otherwise          -> generic "what did you work on today?"
+ */
+async function buildQuestion(employee, slot) {
+  if (slot === "morning") {
+    const prevEvening = await getLogForSlot(employee.id, yesterdayISO(), "evening");
+    if (prevEvening && prevEvening.task_completed === false && prevEvening.task_summary) {
+      return `Hey ${employee.name}, what about ${prevEvening.task_summary}? How's that going?`;
+    }
+    return `Hey ${employee.name}, what are you working on today?`;
+  }
+
+  // evening
+  const todayMorning = await getLogForSlot(employee.id, todayISO(), "morning");
+  if (todayMorning && todayMorning.task_summary) {
+    return `Hey ${employee.name}, how did ${todayMorning.task_summary} go today?`;
+  }
+  return `Hey ${employee.name}, what did you work on today?`;
+}
+
+export async function sendDailyPrompts(slot) {
+  const employees = await getActiveEmployees();
+  const logDate = todayISO();
+
+  for (const employee of employees) {
+    try {
+      const questionText = await buildQuestion(employee, slot);
+      const user = await client.users.fetch(employee.discord_user_id);
+      await user.send(questionText);
+      await createLog({ employeeId: employee.id, logDate, slot, questionText });
+      console.log(`[${slot}] prompted ${employee.name}`);
+    } catch (err) {
+      // Most common cause: employee has DMs closed, or an invalid/stale
+      // discord_user_id. Don't let one failure stop the rest of the batch.
+      console.error(`[${slot}] failed to prompt ${employee.name}:`, err.message);
+    }
+  }
+}
