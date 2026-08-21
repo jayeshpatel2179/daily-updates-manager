@@ -12,8 +12,15 @@ const ACKS = [
   "Awesome, stay on it!",
 ];
 
-function randomAck() {
-  return ACKS[Math.floor(Math.random() * ACKS.length)];
+const IDLE_ACKS = [
+  "Got it, sit tight — reach out if you need something to work on.",
+  "Noted, I'll check in again next slot.",
+  "Alright, let us know once you're assigned something.",
+];
+
+function randomAck(isIdle) {
+  const pool = isIdle ? IDLE_ACKS : ACKS;
+  return pool[Math.floor(Math.random() * pool.length)];
 }
 
 export function registerReplyHandler() {
@@ -45,9 +52,10 @@ export function registerReplyHandler() {
         replyText: message.content,
         taskSummary: classification.task_summary,
         taskCompleted: classification.completed,
+        isIdle: classification.idle,
       });
 
-      await message.reply(randomAck());
+      await message.reply(randomAck(classification.idle));
       console.log(`[reply] ${employee.name} (${pendingLog.slot}) -> logged`);
     } catch (err) {
       console.error("handleReply error:", err);

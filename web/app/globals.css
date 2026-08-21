@@ -18,6 +18,8 @@
   --green-soft: rgba(46, 204, 135, 0.14);
   --red: #ff5c72;
   --red-soft: rgba(255, 92, 114, 0.14);
+  --yellow: #f5c542;
+  --yellow-soft: rgba(245, 197, 66, 0.16);
 
   --radius-sm: 8px;
   --radius: 14px;
@@ -223,6 +225,7 @@ h1 { font-size: 20px; }
 .stat-value { font-size: 26px; font-weight: 700; letter-spacing: -0.02em; }
 .stat-value.green { color: var(--green); }
 .stat-value.red { color: var(--red); }
+.stat-value.yellow { color: var(--yellow); }
 
 /* ------------------------------------------------------------- buttons */
 
@@ -317,6 +320,7 @@ tbody tr:last-child td { border-bottom: none; }
 .badge::before { content: ""; width: 6px; height: 6px; border-radius: 50%; background: currentColor; }
 .badge-active { background: var(--green-soft); color: var(--green); }
 .badge-leave { background: var(--red-soft); color: var(--red); }
+.badge-idle { background: var(--yellow-soft); color: var(--yellow); }
 
 .empty-row { color: var(--muted-2); text-align: center; padding: 32px 0 !important; }
 
@@ -383,6 +387,7 @@ tbody tr:last-child td { border-bottom: none; }
   transition: transform 0.12s ease, box-shadow 0.12s ease;
 }
 .cell-green { background: var(--green); box-shadow: 0 0 0 1px rgba(46, 204, 135, 0.25) inset; }
+.cell-yellow { background: var(--yellow); box-shadow: 0 0 0 1px rgba(245, 197, 66, 0.3) inset; }
 .cell-red { background: var(--red); box-shadow: 0 0 0 1px rgba(255, 92, 114, 0.25) inset; }
 .cell-empty { background: var(--border-soft); cursor: default; }
 
@@ -438,6 +443,7 @@ tbody tr:last-child td { border-bottom: none; }
 }
 .bubble-empty { opacity: 0.55; }
 .bubble-green { border-color: rgba(46, 204, 135, 0.25); background: var(--green-soft); }
+.bubble-yellow { border-color: rgba(245, 197, 66, 0.3); background: var(--yellow-soft); }
 .bubble-red { border-color: rgba(255, 92, 114, 0.25); background: var(--red-soft); }
 
 .bubble-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 4px; }
@@ -445,6 +451,7 @@ tbody tr:last-child td { border-bottom: none; }
 
 .bubble-status { display: inline-flex; align-items: center; gap: 4px; font-size: 11px; font-weight: 600; }
 .status-green { color: var(--green); }
+.status-yellow { color: var(--yellow); }
 .status-red { color: var(--red); }
 .muted-text { color: var(--muted-2); font-weight: 500; }
 

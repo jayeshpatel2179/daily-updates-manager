@@ -20,6 +20,16 @@ function initials(name: string) {
   return ((parts[0]?.[0] || "") + (parts[1]?.[0] || "")).toUpperCase() || "?";
 }
 
+function logStatus(log: DailyLog): "green" | "yellow" | "red" {
+  if (!log.replied) return "red";
+  return log.is_idle ? "yellow" : "green";
+}
+
+function statusLabel(log: DailyLog): string {
+  if (!log.replied) return "no reply";
+  return log.is_idle ? "replied — no task" : "replied";
+}
+
 export default function AttendanceGrid({
   data,
   onSelectEmployee,
@@ -116,6 +126,10 @@ export default function AttendanceGrid({
           Replied
         </div>
         <div className="legend-item">
+          <span className="legend-swatch" style={{ background: "var(--yellow)" }} />
+          Replied — no task
+        </div>
+        <div className="legend-item">
           <span className="legend-swatch" style={{ background: "var(--red)" }} />
           No reply
         </div>
@@ -141,9 +155,9 @@ function Cell({ log, label, onClick }: { log?: DailyLog; label: string; onClick:
   }
   return (
     <span className="cell-wrap" onClick={() => onClick(log)}>
-      <span className={`cell ${log.replied ? "cell-green" : "cell-red"}`} />
+      <span className={`cell cell-${logStatus(log)}`} />
       <span className="cell-tooltip">
-        {label} — {log.replied ? "replied" : "no reply"}
+        {label} — {statusLabel(log)}
       </span>
     </span>
   );
@@ -157,8 +171,12 @@ function LogDetailModal({ log, onClose }: { log: DailyLog; onClose: () => void }
           <h2>
             {log.log_date} — {log.slot}
           </h2>
-          <span className={`badge ${log.replied ? "badge-active" : "badge-leave"}`}>
-            {log.replied ? "replied" : "no reply"}
+          <span
+            className={`badge ${
+              !log.replied ? "badge-leave" : log.is_idle ? "badge-idle" : "badge-active"
+            }`}
+          >
+            {statusLabel(log)}
           </span>
         </div>
         <p className="muted">Question</p>

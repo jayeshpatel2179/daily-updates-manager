@@ -4,12 +4,13 @@ import { env } from "../config/env.js";
 const openai = new OpenAI({ apiKey: env.openaiApiKey });
 
 /**
- * Turns a free-text reply into a short task summary + completion flag, so
- * the *next* prompt (morning <-> evening) can reference the same task
+ * Turns a free-text reply into a short task summary + completion/idle flags,
+ * so the *next* prompt (morning <-> evening) can reference the same task
  * instead of asking a generic question.
  *
- * Falls back to a generic "their work" summary with completed=false if the
- * model call fails, so a bad API response never blocks saving the reply.
+ * Falls back to a generic "their work" summary with completed=false,
+ * idle=false if the model call fails, so a bad API response never blocks
+ * saving the reply.
  */
 export async function classifyReply(replyText, previousTaskSummary) {
   try {
@@ -21,11 +22,15 @@ export async function classifyReply(replyText, previousTaskSummary) {
           role: "system",
           content:
             "You extract structured status info from a short daily work check-in reply. " +
-            'Respond with strict JSON: {"task_summary": string, "completed": boolean}. ' +
+            'Respond with strict JSON: {"task_summary": string, "completed": boolean, "idle": boolean}. ' +
             "task_summary is a short 3-8 word phrase naming the task being worked on " +
             "(reuse the previous task name if the reply is clearly still about it). " +
             "completed is true only if the reply clearly indicates the task is finished/done, " +
-            "false if it's still in progress, blocked, or just started.",
+            "false if it's still in progress, blocked, or just started. " +
+            "idle is true if the reply says they have no task assigned, are waiting for work/task, " +
+            "have nothing pending, or are otherwise idle with no active task — in that case " +
+            'task_summary should be "no task assigned" and completed should be false. ' +
+            "idle is false whenever they describe any actual task, even a small one.",
         },
         {
           role: "user",
@@ -38,13 +43,15 @@ export async function classifyReply(replyText, previousTaskSummary) {
     });
 
     const parsed = JSON.parse(completion.choices[0].message.content);
+    const idle = Boolean(parsed.idle);
     return {
-      task_summary: parsed.task_summary || previousTaskSummary || "their task",
-      completed: Boolean(parsed.completed),
+      task_summary: idle ? "no task assigned" : parsed.task_summary || previousTaskSummary || "their task",
+      completed: idle ? false : Boolean(parsed.completed),
+      idle,
     };
   } catch (err) {
     console.error("classifyReply failed, using fallback:", err.message);
-    return { task_summary: previousTaskSummary || "their task", completed: false };
+    return { task_summary: previousTaskSummary || "their task", completed: false, idle: false };
   }
 }
 

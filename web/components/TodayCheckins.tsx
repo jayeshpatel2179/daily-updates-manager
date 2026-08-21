@@ -2,7 +2,7 @@
 
 import { useMemo } from "react";
 import type { DailyLog, LogsResponse, Slot } from "@/lib/types";
-import { IconCheckCircle, IconAlertCircle } from "./icons";
+import { IconCheckCircle, IconAlertCircle, IconClock } from "./icons";
 
 function initials(name: string) {
   const parts = name.trim().split(/\s+/);
@@ -39,6 +39,21 @@ function SlotBubble({ slot, log }: { slot: Slot; log?: DailyLog }) {
           </span>
         </div>
         <p className="bubble-question">Asked: "{log.question_text}"</p>
+      </div>
+    );
+  }
+
+  if (log.is_idle) {
+    return (
+      <div className="checkin-bubble bubble-yellow">
+        <div className="bubble-head">
+          <span className="bubble-slot">{label}</span>
+          <span className="bubble-status status-yellow">
+            <IconClock size={13} />
+            no task {formatTime(log.replied_at)}
+          </span>
+        </div>
+        <p className="bubble-reply">"{log.reply_text}"</p>
       </div>
     );
   }

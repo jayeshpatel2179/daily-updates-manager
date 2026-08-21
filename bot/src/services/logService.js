@@ -48,7 +48,7 @@ export async function getLogForSlot(employeeId, logDate, slot) {
   return data;
 }
 
-export async function updateReply(logId, { replyText, taskSummary, taskCompleted }) {
+export async function updateReply(logId, { replyText, taskSummary, taskCompleted, isIdle }) {
   const { data, error } = await supabase
     .from("daily_logs")
     .update({
@@ -57,6 +57,7 @@ export async function updateReply(logId, { replyText, taskSummary, taskCompleted
       replied_at: new Date().toISOString(),
       task_summary: taskSummary ?? null,
       task_completed: taskCompleted ?? null,
+      is_idle: isIdle ?? null,
     })
     .eq("id", logId)
     .select()

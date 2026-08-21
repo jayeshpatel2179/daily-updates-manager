@@ -22,6 +22,7 @@ export interface DailyLog {
   replied: boolean;
   task_summary: string | null;
   task_completed: boolean | null;
+  is_idle: boolean | null;
   prompted_at: string;
   replied_at: string | null;
 }

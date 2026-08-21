@@ -7,15 +7,20 @@ import { todayISO, yesterdayISO } from "../utils/date.js";
  * Builds the question text for a given employee + slot, referencing the
  * previous slot's task where relevant:
  *  - morning: looks at YESTERDAY's evening log.
+ *      - was idle (no task assigned) -> ask if they've been assigned something today
  *      - task_completed === false -> ask about that same task ("how's X going?")
- *      - otherwise (completed / no evening log)          -> fresh "what are you working on today?"
+ *      - otherwise (completed / no evening log) -> fresh "what are you working on today?"
  *  - evening: looks at TODAY's morning log.
+ *      - was idle -> ask if anything came up today
  *      - has a task_summary -> ask how that specific task went
- *      - otherwise          -> generic "what did you work on today?"
+ *      - otherwise -> generic "what did you work on today?"
  */
 async function buildQuestion(employee, slot) {
   if (slot === "morning") {
     const prevEvening = await getLogForSlot(employee.id, yesterdayISO(), "evening");
+    if (prevEvening?.is_idle) {
+      return `Hey ${employee.name}, have you been assigned any task today?`;
+    }
     if (prevEvening && prevEvening.task_completed === false && prevEvening.task_summary) {
       return `Hey ${employee.name}, what about ${prevEvening.task_summary}? How's that going?`;
     }
@@ -24,6 +29,9 @@ async function buildQuestion(employee, slot) {
 
   // evening
   const todayMorning = await getLogForSlot(employee.id, todayISO(), "morning");
+  if (todayMorning?.is_idle) {
+    return `Hey ${employee.name}, did anything come up for you today?`;
+  }
   if (todayMorning && todayMorning.task_summary) {
     return `Hey ${employee.name}, how did ${todayMorning.task_summary} go today?`;
   }
