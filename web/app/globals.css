@@ -471,6 +471,41 @@ tbody tr:last-child td { border-bottom: none; }
 .legend-item { display: flex; align-items: center; gap: 6px; }
 .legend-swatch { width: 10px; height: 10px; border-radius: 3px; }
 
+/* ------------------------------------------------------------ run flow */
+
+.run-flow-row { display: flex; align-items: center; gap: 20px; flex-wrap: wrap; }
+.run-flow-slot { display: flex; gap: 8px; }
+
+.run-flow-mode { display: flex; align-items: center; gap: 16px; }
+.radio-label, .checkbox-label {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 13px;
+  color: var(--text);
+  cursor: pointer;
+}
+.radio-label input, .checkbox-label input { min-width: 0; width: auto; cursor: pointer; }
+
+.run-flow-checklist {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px 20px;
+  margin-top: 14px;
+  padding-top: 14px;
+  border-top: 1px solid var(--border-soft);
+}
+
+.run-flow-results {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin-top: 16px;
+  padding-top: 14px;
+  border-top: 1px solid var(--border-soft);
+}
+.run-flow-result-row { display: flex; align-items: center; gap: 6px; font-size: 13px; }
+
 /* --------------------------------------------------------------- modal */
 
 .modal-backdrop {

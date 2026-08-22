@@ -16,4 +16,6 @@ export const env = {
   timezone: process.env.TIMEZONE || "UTC",
   morningCron: process.env.MORNING_CRON || "0 9 * * 1-5",
   eveningCron: process.env.EVENING_CRON || "0 16 * * 1-5",
+  triggerSecret: required("TRIGGER_SECRET"),
+  port: Number(process.env.PORT) || 8787,
 };

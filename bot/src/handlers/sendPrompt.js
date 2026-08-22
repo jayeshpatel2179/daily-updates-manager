@@ -38,9 +38,19 @@ async function buildQuestion(employee, slot) {
   return `Hey ${employee.name}, what did you work on today?`;
 }
 
-export async function sendDailyPrompts(slot) {
-  const employees = await getActiveEmployees();
+/**
+ * Sends the given slot's prompt to active employees. Pass `employeeIds` to
+ * restrict the run to a subset (used by the manual "Run flow" trigger from
+ * the dashboard) — omit it to prompt every active employee (the cron path).
+ */
+export async function sendDailyPrompts(slot, employeeIds) {
+  let employees = await getActiveEmployees();
+  if (employeeIds && employeeIds.length > 0) {
+    const idSet = new Set(employeeIds);
+    employees = employees.filter((e) => idSet.has(e.id));
+  }
   const logDate = todayISO();
+  const results = [];
 
   for (const employee of employees) {
     try {
@@ -49,10 +59,14 @@ export async function sendDailyPrompts(slot) {
       await user.send(questionText);
       await createLog({ employeeId: employee.id, logDate, slot, questionText });
       console.log(`[${slot}] prompted ${employee.name}`);
+      results.push({ employeeId: employee.id, name: employee.name, ok: true });
     } catch (err) {
       // Most common cause: employee has DMs closed, or an invalid/stale
       // discord_user_id. Don't let one failure stop the rest of the batch.
       console.error(`[${slot}] failed to prompt ${employee.name}:`, err.message);
+      results.push({ employeeId: employee.id, name: employee.name, ok: false, error: err.message });
     }
   }
+
+  return results;
 }

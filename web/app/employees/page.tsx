@@ -3,6 +3,7 @@
 import { useEffect, useState } from "react";
 import EmployeeForm from "@/components/EmployeeForm";
 import EmployeeTable from "@/components/EmployeeTable";
+import RunFlowPanel from "@/components/RunFlowPanel";
 import type { Employee } from "@/lib/types";
 
 export default function EmployeesPage() {
@@ -50,6 +51,8 @@ export default function EmployeesPage() {
           />
         )}
       </div>
+
+      {!loading && <RunFlowPanel employees={employees} />}
     </div>
   );
 }

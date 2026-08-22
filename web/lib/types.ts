@@ -33,3 +33,16 @@ export interface LogsResponse {
   employees: Employee[];
   logs: DailyLog[];
 }
+
+export interface TriggerResultItem {
+  employeeId: string;
+  name: string;
+  ok: boolean;
+  error?: string;
+}
+
+export interface TriggerResponse {
+  ok: boolean;
+  slot: Slot;
+  results: TriggerResultItem[];
+}
