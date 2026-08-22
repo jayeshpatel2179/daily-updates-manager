@@ -1,4 +1,5 @@
 import { client } from "../discordClient.js";
+import { env } from "../config/env.js";
 import { getActiveEmployees } from "../services/employeeService.js";
 import { createLog, getLogForSlot } from "../services/logService.js";
 import { todayISO, yesterdayISO } from "../utils/date.js";
@@ -17,7 +18,7 @@ import { todayISO, yesterdayISO } from "../utils/date.js";
  */
 async function buildQuestion(employee, slot) {
   if (slot === "morning") {
-    const prevEvening = await getLogForSlot(employee.id, yesterdayISO(), "evening");
+    const prevEvening = await getLogForSlot(employee.id, yesterdayISO(env.timezone), "evening");
     if (prevEvening?.is_idle) {
       return `Hey ${employee.name}, have you been assigned any task today?`;
     }
@@ -28,7 +29,7 @@ async function buildQuestion(employee, slot) {
   }
 
   // evening
-  const todayMorning = await getLogForSlot(employee.id, todayISO(), "morning");
+  const todayMorning = await getLogForSlot(employee.id, todayISO(env.timezone), "morning");
   if (todayMorning?.is_idle) {
     return `Hey ${employee.name}, did anything come up for you today?`;
   }
@@ -49,7 +50,7 @@ export async function sendDailyPrompts(slot, employeeIds) {
     const idSet = new Set(employeeIds);
     employees = employees.filter((e) => idSet.has(e.id));
   }
-  const logDate = todayISO();
+  const logDate = todayISO(env.timezone);
   const results = [];
 
   for (const employee of employees) {
